@@ -1,0 +1,14 @@
+.venv/
+notebooks/scratch.ipynb
+__pycache__/
+*.pyc
+data/processed/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# dbt generated
+dbt_packages/
+logs/
+target/
