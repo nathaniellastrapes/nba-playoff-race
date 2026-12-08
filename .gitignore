@@ -12,3 +12,6 @@ data/processed/
 dbt_packages/
 logs/
 target/
+
+ingestion/data/raw/
+ingestion/data/processed/
