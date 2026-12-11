@@ -1,0 +1,3 @@
+seeds:
+  - name: teams
+    description: List of NBA teams, including team_id, team_nam, conference, and division

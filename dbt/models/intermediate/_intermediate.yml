@@ -42,3 +42,31 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "wins + losses = games_played"
+
+  - name: int_initial_standings
+    description: Initial standings based on win percentage without tiebreakers applied. One row per season per team.
+    columns:
+      - name: initial_division_rank
+        description: Team ranking based on winning percentage within its division.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
+                inclusive: true
+      - name: initial_conference_rank
+        description: Team ranking based on winning percentage within its conference.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 15
+                inclusive: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - season_id
+              - team_id
