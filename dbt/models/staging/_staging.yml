@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: stg_game_results
+    description: Staged NBA regular season game results with one row per team per game.
+    columns:
+      - name: season_id
+        description: Unique id for the NBA season
+        data_tests:
+          - not_null
+      - name: team_id
+        description: Unique id for each NBA team
+        data_tests:
+          - not_null
+      - name: team_abbreviation
+        description: Three letter abbreviation for NBA team
+      - name: team_name
+        description: NBA team name including city and team name
+      - name: game_id
+        description: Unique id for each game played in NBA season
+        data_tests:
+          - not_null
+      - name: game_date
+        description: The date the NBA game started
+        data_tests:
+          - not_null
+      - name: points
+        description: The total points scored by the team
+        data_tests:
+          - not_null
+      - name: wl
+        description: Describes whether a team won or lost the game. W = Win and L = Loss
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['W', 'L']
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - game_id
+              - team_id

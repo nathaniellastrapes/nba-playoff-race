@@ -1,0 +1,44 @@
+models:
+  - name: int_team_records
+    description: Teams' wins, losses, games played, and win percentage calculated from stg_game_results. One row per season per team.
+    columns:
+      - name: games_played
+        description: Total games played to date for each team
+        data_tests:
+          - not_null
+      - name: wins
+        description: The sum of games won derived from stg_game_results.wl
+        data_tests:
+          - not_null 
+      - name: losses
+        description: The sum of games lost derived from stg_game_results.wl
+        data_tests:
+          - not_null 
+      - name: win_pct
+        description: The percentage of wins divided by games played
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+                inclusive: true
+      - name: games_remaining
+        description: The amount of games remaining for each team in the season
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 82
+                inclusive: true
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - season_id
+              - team_id
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "wins + losses = games_played"
