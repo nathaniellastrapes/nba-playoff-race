@@ -1,11 +1,12 @@
 from pyathena import connect
 from pyathena.pandas.cursor import PandasCursor
-from src.config import S3_STAGING_DIR, REGION_NAME
+from src.config import S3_STAGING_DIR, REGION_NAME, WORK_GROUP
 
 def load_standings():
     with connect(
         s3_staging_dir=S3_STAGING_DIR,
         region_name=REGION_NAME,
+        work_group=WORK_GROUP,
         cursor_class=PandasCursor
     ) as conn:
         with conn.cursor() as cursor:
