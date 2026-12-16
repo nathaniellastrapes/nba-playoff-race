@@ -1,0 +1,7 @@
+sources:
+  - name: nba_playoff_race
+    description: Raw data sourced from S3 parquet
+    database: awsdatacatalog
+    schema: nba_playoff_race
+    tables:
+      - name: raw_game_results

@@ -1,0 +1,212 @@
+models:
+  - name: int_team_records
+    description: Teams' wins, losses, games played, and win percentage calculated from stg_game_results. One row per season per team.
+    columns:
+      - name: games_played
+        description: Total games played to date for each team
+        data_tests:
+          - not_null
+      - name: wins
+        description: The sum of games won derived from stg_game_results.wl
+        data_tests:
+          - not_null 
+      - name: losses
+        description: The sum of games lost derived from stg_game_results.wl
+        data_tests:
+          - not_null 
+      - name: win_pct
+        description: The percentage of wins divided by games played
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+                inclusive: true
+      - name: conference_wins
+        description: The sum of conference games won derived from stg_game_results.wl
+        data_tests:
+          - not_null 
+      - name: conference_losses
+        description: The sum of conference games lost derived from stg_game_results.wl
+        data_tests:
+          - not_null 
+      - name: conference_win_pct
+        description: The percentage of conference wins divided by games played
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+                inclusive: true
+      - name: division_wins
+        description: The sum of divisional games won derived from stg_game_results.wl
+        data_tests:
+          - not_null 
+      - name: division_losses
+        description: The sum of divisional games lost derived from stg_game_results.wl
+        data_tests:
+          - not_null 
+      - name: division_win_pct
+        description: The percentage of divisional wins divided by games played
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+                inclusive: true
+      - name: games_remaining
+        description: The amount of games remaining for each team in the season
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 82
+                inclusive: true
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - season_id
+              - team_id
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "wins + losses = games_played"
+
+  - name: int_initial_standings
+    description: Initial standings based on win percentage without tiebreakers applied. One row per season per team.
+    columns:
+      - name: initial_division_rank
+        description: Team ranking based on winning percentage within its division.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
+                inclusive: true
+      - name: initial_conference_rank
+        description: Team ranking based on winning percentage within its conference.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 15
+                inclusive: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - season_id
+              - team_id
+  - name: int_team_games
+    description: One row per team per game with opponent information to be used downstream to calculate head to head records.
+    columns:
+      - name: opponent_team_id
+        description: The team id of the opponent
+        data_tests:
+          - not_null
+      - name: opponent_points
+        description: The amount of points the opponent scored
+        data_tests:
+          - not_null
+      - name: conference
+        description: The team's conference
+        data_tests:
+          - not_null
+      - name: division
+        description: The team's division
+        data_tests:
+          - not_null
+      - name: opponent_conference
+        description: The opponent's conference
+        data_tests:
+          - not_null
+      - name: opponent_division
+        description: The opponent's division
+        data_tests:
+          - not_null
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - season_id
+              - game_id
+              - team_id
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "points - opponent_points = point_differential"
+
+  - name: int_head_to_head_records
+    description: Head to head records for each team. Grain is one season per one team per one opponent.
+    columns:
+      - name: h2h_games_played
+        description: Number of games played between the two teams
+        data_tests:
+          - not_null
+      - name: h2h_wins
+        description: Number of games won between the two teams
+        data_tests:
+          - not_null
+      - name: h2h_losses
+        description: Number of games lost between the two teams
+        data_tests:
+          - not_null
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - season_id
+              - team_id
+              - opponent_team_id
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "team_id != opponent_team_id"
+  - name: int_tiebreak_logic_postseason_eligible_record
+    description: One team per season per row. Calculates each team's win-loss record against postseason eligible teams within their conference and outside of their conference.
+    columns: 
+      - name: own_conference_pse_wins
+        description: wins against postseason eligible teams within the same conference
+        data_tests:
+          - not_null
+      - name: own_conference_pse_losses
+        description: losses against postseason eligible teams within the same conference
+        data_tests:
+          - not_null
+      - name: opposite_conference_pse_wins
+        description: wins against postseason eligible teams in opposite conference
+        data_tests:
+          - not_null
+      - name: opposite_conference_pse_losses
+        description: losses against postseason eligible teams in opposite conference
+        data_tests:
+          - not_null
+      - name: own_conference_pse_win_pct
+        description: win percentage against postseason eligible teams within the same conference
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+                inclusive: true
+      - name: opposite_conference_pse_win_pct
+        description: win percentage against postseason eligible teams in the opposite conference
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+                inclusive: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - season_id
+              - team_id
