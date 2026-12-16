@@ -35,6 +35,10 @@ models:
           - accepted_values:
               arguments:
                 values: ['W', 'L']
+      - name: retrieved_at
+        description: UTC timestamp when the NBA API data was retrieved.
+        data_tests:
+          - not_null
 
     data_tests:
       - dbt_utils.unique_combination_of_columns:

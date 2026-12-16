@@ -26,5 +26,6 @@ select
     blk as blocks,
     tov as turnovers,
     pf as personal_fouls,
-    plus_minus
+    plus_minus,
+    cast(from_iso8601_timestamp(retrieved_at) as timestamp) as retrieved_at
 from {{ source('nba_playoff_race', 'raw_game_results') }}

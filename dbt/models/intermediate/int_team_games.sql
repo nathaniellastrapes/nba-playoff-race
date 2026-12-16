@@ -12,7 +12,8 @@ select
     o.team_name as opponent_team_name,
     o.points as opponent_points,
     t.points - o.points as point_differential,
-    t.wl
+    t.wl,
+    t.retrieved_at
 from {{ ref('stg_game_results') }} t
 join {{ ref('stg_game_results') }} o
     on t.season_id = o.season_id
@@ -37,7 +38,8 @@ select
     o.division as opponent_division,
     tg.opponent_points,
     tg.point_differential,
-    tg.wl
+    tg.wl,
+    tg.retrieved_at
 from team_games tg
 join {{ ref('teams') }} t on tg.team_id = t.team_id
 join {{ ref('teams') }} o on tg.opponent_team_id = o.team_id
