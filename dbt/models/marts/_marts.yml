@@ -1,0 +1,16 @@
+models:
+  - name: fct_magic_numbers
+    description: One row per team per season with magic numbers for playoffs and play-in.
+    columns:
+      - name: playoff_magic_number
+        description: The amount of wins a team needs to clinch a playoff berth
+        data_tests: 
+          - not_null
+      - name: playin_magic_number
+        description: The amount of wins a team needs to clinch a play-in berth
+        data_tests: 
+          - not_null
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "playoff_magic_number >= playin_magic_number"
