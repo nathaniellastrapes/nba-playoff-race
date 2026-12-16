@@ -23,6 +23,7 @@ def transform_records(data):
         records.append(row_dict)
 
     df = pd.DataFrame(records)
+    df['retrieved_at'] = data['retrieved_at']
     return df
 
 def save_df_to_parquet(df, output_path):

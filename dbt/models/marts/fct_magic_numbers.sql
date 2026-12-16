@@ -53,7 +53,8 @@ select
     s.win_pct,
     s.initial_conference_rank,
     po.playoff_magic_number,
-    pi.playin_magic_number
+    pi.playin_magic_number,
+    s.retrieved_at
 from initial_standings s
 join playoff_number po
     on s.season_id = po.season_id

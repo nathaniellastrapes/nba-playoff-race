@@ -10,7 +10,8 @@ select
     r.win_pct,
     r.games_remaining,
     t.conference,
-    t.division
+    t.division,
+    r.retrieved_at
 from {{ ref('int_team_records') }}  r
 join {{ ref('teams') }} t on r.team_id = t.team_id 
 )
