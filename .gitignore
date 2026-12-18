@@ -15,3 +15,5 @@ target/
 
 ingestion/data/raw/
 ingestion/data/processed/
+
+**/.streamlit/secrets.toml

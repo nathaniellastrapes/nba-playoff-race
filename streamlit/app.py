@@ -1,11 +1,16 @@
 import streamlit as st
+import pandas as pd
 from src.load import load_standings
 
 st.set_page_config(layout="wide")
 
 st.title("NBA Magic Numbers")
 
-df = load_standings()
+@st.cache_data(ttl=3600)
+def get_standings():
+    return load_standings()
+
+df = get_standings()
 
 conference = st.radio(
     "Select Conference",
@@ -39,6 +44,6 @@ st.dataframe(
     }
     )
 
-retrieved_at = df["retrieved_at"].max()
+retrieved_at = pd.to_datetime(df["retrieved_at"], utc=True).max()
 
 st.caption(f"Last refreshed: {retrieved_at:%B %d, %Y at %I:%M %p} UTC")
