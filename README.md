@@ -58,4 +58,4 @@ With AWS credentials available, run each step in order:
 
 ## Current status
 
-The dashboard is deployed on Streamlit Community Cloud. Data refreshes run manually through ingestion and dbt. The next delivery change is to publish a validated CSV after a successful dbt build so the dashboard can serve a file without querying Athena. Scheduling the refresh is a follow-up.
+The dashboard is deployed on Streamlit Community Cloud https://nba-playoff-race.streamlit.app/. Data refreshes run manually through ingestion and dbt. The next delivery change is to publish a validated CSV after a successful dbt build so the dashboard can serve a file without querying Athena. Scheduling the refresh is a follow-up.
